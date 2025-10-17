@@ -1,0 +1,76 @@
+import java.util.*;
+
+public class TSPBruteForce {
+
+    static int INF = Integer.MAX_VALUE;
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Введите количество городов: ");
+        int n = scanner.nextInt();
+
+        int[][] dist = new int[n][n];
+
+        System.out.println("Введите матрицу расстояний:");
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                dist[i][j] = scanner.nextInt();
+
+        List<Integer> cities = new ArrayList<>();
+        for (int i = 1; i < n; i++) {
+            cities.add(i); // стартуем с города 0, его не включаем
+        }
+
+        int minCost = INF;
+        List<Integer> bestRoute = new ArrayList<>();
+
+        do {
+            int currentCost = 0;
+            int currentCity = 0;
+
+            for (int i = 0; i < cities.size(); i++) {
+                int nextCity = cities.get(i);
+                currentCost += dist[currentCity][nextCity];
+                currentCity = nextCity;
+            }
+
+            currentCost += dist[currentCity][0]; // возвращение в начальный город
+
+            if (currentCost < minCost) {
+                minCost = currentCost;
+                bestRoute = new ArrayList<>(cities);
+            }
+
+        } while (nextPermutation(cities));
+
+        // Вывод маршрута
+        System.out.print("\nМинимальный путь: 0");
+        for (int city : bestRoute)
+            System.out.print(" -> " + city);
+        System.out.println(" -> 0");
+
+        System.out.println("Длина пути: " + minCost);
+    }
+
+    // Генератор следующей перестановки (аналог next_permutation в C++)
+    public static boolean nextPermutation(List<Integer> data) {
+        int i = data.size() - 2;
+
+        while (i >= 0 && data.get(i) >= data.get(i + 1)) {
+            i--;
+        }
+
+        if (i < 0)
+            return false;
+
+        int j = data.size() - 1;
+        while (data.get(j) <= data.get(i)) {
+            j--;
+        }
+
+        Collections.swap(data, i, j);
+        Collections.reverse(data.subList(i + 1, data.size()));
+        return true;
+    }
+}
